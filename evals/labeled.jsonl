@@ -1,0 +1,8 @@
+{"id": "c01", "expected": "interview", "why": "Meets every must-have plus RAG, LangGraph and evals."}
+{"id": "c02", "expected": "reject", "why": "Only 2 years of experience; must-have is 3+."}
+{"id": "c03", "expected": "reject", "why": "No LLM feature in production and English below B2."}
+{"id": "c04", "expected": "interview", "why": "Meets must-haves; MCP and observability are a direct match."}
+{"id": "c05", "expected": "interview", "why": "Senior, meets every must-have and most nice-to-haves."}
+{"id": "c06", "expected": "reject", "why": "English A2; must-have is B2."}
+{"id": "c07", "expected": "reject", "why": "1 year, no Python, no LLM in production."}
+{"id": "c08", "expected": "reject", "why": "Outside LATAM and not open to LATAM hours."}

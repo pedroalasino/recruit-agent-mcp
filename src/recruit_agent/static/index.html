@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>recruit-agent · screening desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D; --muted:#5B6782; --line:#DDE3EC; --bg:#F3F6FA; --card:#FFFFFF;
+    --pass:#1F8A70; --pass-bg:#E3F4EE; --fail:#B5452F; --fail-bg:#F8E7E3; --hold:#8A6D1F; --hold-bg:#F7F0DC;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.5}
+  header{padding:28px 32px 20px;border-bottom:1px solid var(--line);background:var(--card);display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+  h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+  header p{margin:4px 0 0;color:var(--muted);max-width:60ch}
+  .must{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .must span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--muted)}
+  .actions{display:flex;gap:8px}
+  button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;background:var(--ink);color:#fff}
+  button.ghost{background:transparent;color:var(--ink)}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  button:focus-visible{outline:3px solid #7AA2F7;outline-offset:2px}
+  main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:20px;padding:24px 32px}
+  @media (max-width:900px){main{grid-template-columns:1fr;padding:16px}header{padding:20px 16px}}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  h2{font-size:16px;margin:0 0 12px}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  .who b{display:block}
+  .who small{color:var(--muted)}
+  .chip{display:inline-block;white-space:nowrap;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+  .chip.interview{background:var(--pass-bg);color:var(--pass)}
+  .chip.reject{background:var(--fail-bg);color:var(--fail)}
+  .chip.pending{background:var(--hold-bg);color:var(--hold)}
+  .bar{height:6px;border-radius:3px;background:var(--line);width:90px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ink)}
+  .reason{color:var(--muted);font-size:13px;max-width:34ch}
+  .slots{display:flex;flex-wrap:wrap;gap:6px}
+  .slot{font-family:"IBM Plex Mono",monospace;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+  .slot.taken{text-decoration:line-through;color:var(--muted)}
+  .draft{border-left:3px solid var(--hold);padding:8px 12px;margin-bottom:10px;background:var(--hold-bg);border-radius:0 8px 8px 0}
+  .draft pre{white-space:pre-wrap;font-family:inherit;margin:6px 0 0;font-size:13px}
+  .draft small{color:var(--hold);font-weight:600}
+  .stack{display:grid;gap:20px;align-content:start}
+  #log{grid-column:1/-1}
+  #log ol{list-style:none;margin:0;padding:0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;max-height:260px;overflow:auto}
+  #log li{padding:4px 0;border-bottom:1px dashed var(--line);display:flex;gap:12px}
+  #log .t{color:var(--muted);min-width:70px}
+  #log .err{color:var(--fail)}
+  .empty{color:var(--muted);font-size:14px}
+  #cvForm{display:grid;gap:10px}
+  .drop{display:block;border:1.5px dashed var(--muted);border-radius:10px;padding:16px;text-align:center;cursor:pointer;color:var(--muted)}
+  .drop:hover,.drop:focus-within{border-color:var(--ink);color:var(--ink)}
+  .drop input{position:absolute;opacity:0;width:1px;height:1px}
+  .new{font-size:11px;font-weight:800;color:var(--pass);margin-left:6px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast.show{opacity:1}
+  #toast.bad{background:var(--fail)}
+  @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Screening desk</h1>
+    <p>AI Engineer (LATAM, remote). Every button calls the same tools the MCP server exposes to Claude.</p>
+    <div class="must" aria-label="Must-haves">
+      <span>3+ years</span><span>Python</span><span>LLM in production</span><span>English B2+</span><span>LATAM-based</span>
+    </div>
+  </div>
+  <div class="actions">
+    <button id="screenAll">Screen all candidates</button>
+    <button id="reset" class="ghost">Reset demo</button>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="h-cand">
+    <h2 id="h-cand">Candidates</h2>
+    <table>
+      <thead><tr><th>Candidate</th><th>Decision</th><th>Why</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <div class="stack">
+    <section aria-labelledby="h-upload">
+      <h2 id="h-upload">Add a candidate from a CV</h2>
+      <form id="cvForm">
+        <label class="drop" for="cvFile">
+          <input type="file" id="cvFile" accept="application/pdf,.pdf" required>
+          <span id="cvName">Choose a PDF (max 5 MB)</span>
+        </label>
+        <button type="submit" id="cvBtn">Read CV and screen</button>
+      </form>
+      <p class="empty" id="cvHint">Read by Claude if an API key is set in .env, otherwise by a simple rule parser.</p>
+    </section>
+    <section aria-labelledby="h-slots">
+      <h2 id="h-slots">Interview slots</h2>
+      <div class="slots" id="slots"></div>
+    </section>
+    <section aria-labelledby="h-drafts">
+      <h2 id="h-drafts">Emails waiting for your approval</h2>
+      <div id="drafts"></div>
+    </section>
+  </div>
+
+  <section id="log" aria-labelledby="h-log">
+    <h2 id="h-log">Action log</h2>
+    <ol id="logList"></ol>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ALL_SLOTS = ["2026-12-16T10:00","2026-12-16T15:00","2026-12-17T11:00","2026-12-17T16:00","2026-12-18T10:00"];
+const state = { candidates: [], screenings: {}, booked: {}, uploaded: new Map() };
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+function toast(msg, bad = false) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.className = bad ? "show bad" : "show";
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 2600);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const fmt = s => s.replace("T", " · ");
+
+function renderRows() {
+  document.getElementById("rows").innerHTML = state.candidates.map(c => {
+    const s = state.screenings[c.id];
+    const booked = state.booked[c.id];
+    const decision = s ? `<span class="chip ${s.decision}">${s.decision}</span><div class="bar" title="score ${s.score}"><i style="width:${s.score}%"></i></div><small>${s.score}/100</small>`
+                       : `<span class="chip pending">not screened</span>`;
+    const why = s ? esc(s.reasons) : "";
+    const btn = booked ? `<small>Booked ${fmt(booked)}</small>`
+      : `<button class="ghost" data-id="${c.id}" ${s && s.decision === "interview" ? "" : "disabled"}>Schedule</button>`;
+    const isNew = state.uploaded.has(c.id) ? `<span class="new">NEW · ${state.uploaded.get(c.id)}</span>` : "";
+    return `<tr><td class="who"><b>${esc(c.name)}${isNew}</b><small>${esc(c.country)} · ${c.years} yrs</small></td>
+            <td>${decision}</td><td class="reason">${why}</td><td>${btn}</td></tr>`;
+  }).join("");
+}
+async function renderSide() {
+  const [free, drafts, log] = await Promise.all([api("/api/slots"), api("/api/drafts"), api("/api/log")]);
+  document.getElementById("slots").innerHTML = ALL_SLOTS.map(s =>
+    `<span class="slot ${free.includes(s) ? "" : "taken"}">${fmt(s)}</span>`).join("");
+  state.booked = Object.fromEntries(drafts.map(d => [d.candidate_id, d.slot]));
+  document.getElementById("drafts").innerHTML = drafts.length ? drafts.map(d =>
+    `<div class="draft"><small>Pending human approval · ${fmt(d.slot)}</small><pre>${esc(d.body)}</pre></div>`).join("")
+    : `<p class="empty">No drafts yet. Schedule a candidate who passed screening.</p>`;
+  document.getElementById("logList").innerHTML = log.length ? log.map(r =>
+    `<li><span class="t">${r.ts.slice(11,19)}</span><span>${r.tool}</span><span>${esc(JSON.stringify(r.args))}</span>
+     <span class="${r.ok ? "" : "err"}">${r.ok ? (r.decision ? r.decision + " " + r.score : "ok") : esc(r.error)}</span><span class="t">${r.ms} ms</span></li>`).join("")
+    : `<li class="empty">Nothing logged yet.</li>`;
+  renderRows();
+}
+async function screenAll() {
+  const btn = document.getElementById("screenAll"); btn.disabled = true;
+  try {
+    for (const c of state.candidates) state.screenings[c.id] = await api(`/api/screen/${c.id}`, { method: "POST" });
+    const n = Object.values(state.screenings).filter(s => s.decision === "interview").length;
+    toast(`${n} of ${state.candidates.length} passed screening`);
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false; await renderSide();
+}
+document.getElementById("screenAll").onclick = screenAll;
+document.getElementById("reset").onclick = async () => {
+  await api("/api/reset", { method: "POST" }); state.screenings = {}; state.uploaded = new Map();
+  state.candidates = await api("/api/candidates"); toast("Demo reset"); await renderSide();
+};
+document.getElementById("rows").onclick = async e => {
+  const id = e.target.dataset?.id; if (!id) return;
+  try { const r = await api(`/api/schedule/${id}`, { method: "POST", body: "{}" }); toast(`Booked ${fmt(r.booked)} · draft waiting for approval`); }
+  catch (err) { toast(err.message, true); }
+  await renderSide();
+};
+document.getElementById("cvFile").onchange = e => {
+  document.getElementById("cvName").textContent = e.target.files[0]?.name || "Choose a PDF (max 5 MB)";
+};
+document.getElementById("cvForm").onsubmit = async e => {
+  e.preventDefault();
+  const f = document.getElementById("cvFile").files[0]; if (!f) return;
+  const btn = document.getElementById("cvBtn"); btn.disabled = true; btn.textContent = "Reading CV…";
+  try {
+    const fd = new FormData(); fd.append("file", f);
+    const res = await fetch("/api/upload-cv", { method: "POST", body: fd });
+    const data = await res.json().catch(() => ({ detail: `Server error ${res.status}: check the action log and the terminal` }));
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    const c = data.candidate;
+    state.uploaded.set(c.id, data.method === "claude" ? "read by Claude" : "read by rules");
+    state.candidates = await api("/api/candidates");
+    state.screenings[c.id] = await api(`/api/screen/${c.id}`, { method: "POST" });
+    toast(`${c.name}: ${state.screenings[c.id].decision} (${state.screenings[c.id].score}/100)`);
+    e.target.reset(); document.getElementById("cvName").textContent = "Choose a PDF (max 5 MB)";
+  } catch (err) { toast(err.message, true); }
+  btn.disabled = false; btn.textContent = "Read CV and screen";
+  await renderSide();
+};
+(async () => { state.candidates = await api("/api/candidates"); await renderSide(); })();
+</script>
+</body>
+</html>

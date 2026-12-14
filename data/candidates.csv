@@ -1,0 +1,9 @@
+id,name,email,country,years_experience,english,skills,llm_in_production,notes
+c01,Lucía Fernández,lucia.fernandez@example.com,Argentina,5,C1,"python,fastapi,rag,langgraph,evals",yes,Shipped a RAG support assistant used by 2k customers.
+c02,Mateo Rojas,mateo.rojas@example.com,Chile,2,B2,"python,django,openai",yes,Built an internal summarizer at a startup.
+c03,Valentina Gómez,valentina.gomez@example.com,Colombia,6,B1,"python,pytorch,mlops",no,Classic ML engineer; no LLM work yet.
+c04,Santiago Pérez,santiago.perez@example.com,Uruguay,4,C1,"python,mcp,tool-use,observability",yes,Owns an agent that triages IT tickets in production.
+c05,Camila Torres,camila.torres@example.com,México,8,C2,"python,rag,vector-db,fine-tuning,evals",yes,Led GenAI platform at a fintech.
+c06,Joaquín Silva,joaquin.silva@example.com,Perú,3,A2,"python,langchain",yes,Strong builder but limited English.
+c07,Martina López,martina.lopez@example.com,Argentina,1,C1,"javascript,react",no,Frontend developer exploring AI.
+c08,Diego Herrera,diego.herrera@example.com,Spain,7,C2,"python,rag,langgraph",yes,Based in Madrid; not open to LATAM hours.
